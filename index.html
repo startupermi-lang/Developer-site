@@ -1,0 +1,449 @@
+```html
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Site</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Theme variables for Day/Night toggle */
+    :root[data-theme="dark"] {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #15213a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #223456;
+    }
+    :root[data-theme="light"] {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-2: #eef2f7;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .panel-2 {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .muted { color: var(--muted); }
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-in { animation: floatIn 0.35s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- AUTH GATE (Shown first before accessing slides) -->
+  <div id="authGate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="panel w-full max-w-md rounded-2xl p-6 anim-in shadow-xl">
+      <div class="flex items-center gap-3 mb-4">
+        <!-- Developer with laptop black profile logo -->
+        <svg class="w-11 h-11 rounded-xl shrink-0" viewBox="0 0 64 64" fill="none" aria-label="Developer Site Logo">
+          <rect width="64" height="64" rx="14" fill="#05070c"/>
+          <circle cx="32" cy="22" r="9" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M16 46c2-8 9-12 16-12s14 4 16 12" fill="#111827" stroke="#10b981" stroke-width="2"/>
+          <rect x="18" y="42" width="28" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+        </svg>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">Developer Site</h1>
+          <p class="text-xs muted">Sign in or create an account to enter (Demo Auth)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="modeLogin" onclick="setAuthMode('login')" class="py-2 rounded-xl text-sm font-bold bg-emerald-500 text-slate-950">Sign In</button>
+        <button id="modeSignup" onclick="setAuthMode('signup')" class="py-2 rounded-xl text-sm font-bold panel-2">Create Account</button>
+      </div>
+
+      <div class="space-y-3">
+        <div id="signupNameWrap" class="hidden">
+          <label class="text-xs muted block mb-1">Full Name</label>
+          <input id="authName" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm" placeholder="Ermias Tigistu" />
+        </div>
+        <div>
+          <label class="text-xs muted block mb-1">Email (Gmail)</label>
+          <input id="authEmail" type="email" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm" placeholder="etigistu5@gmail.com" />
+        </div>
+        <div>
+          <label class="text-xs muted block mb-1">Password</label>
+          <input id="authPass" type="password" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm" placeholder="••••••••" />
+        </div>
+        <button onclick="handleAuth()" class="w-full py-2.5 rounded-xl font-extrabold bg-emerald-500 text-slate-950 hover:opacity-95 transition">
+          Continue to Developer Site
+        </button>
+        <button onclick="handleGoogleDemo()" class="w-full py-2.5 rounded-xl font-bold panel-2 text-sm hover:opacity-95 transition">
+          Continue with Google (Demo Link)
+        </button>
+        <div id="authMsg" class="text-xs text-amber-300 min-h-[18px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (After login) -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <!-- Top Header matching sketch -->
+    <header class="panel sticky top-0 z-30 px-4 py-3">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-9 h-9 rounded-lg shrink-0" viewBox="0 0 64 64" fill="none" aria-label="Developer Site Logo">
+            <rect width="64" height="64" rx="14" fill="#05070c"/>
+            <circle cx="32" cy="22" r="9" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M16 46c2-8 9-12 16-12s14 4 16 12" fill="#111827" stroke="#10b981" stroke-width="2"/>
+            <rect x="18" y="42" width="28" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+          </svg>
+          <span class="font-extrabold text-base">Developer Site</span>
+        </div>
+
+        <div class="flex-1 min-w-[160px] max-w-md">
+          <input id="searchBox" oninput="applySearch()" class="w-full px-3 py-2 rounded-xl panel-2 text-sm" placeholder="Search slides, mentors, projects..." />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl panel-2 text-sm font-bold" title="Day / Night">☀ / ☾</button>
+          <button onclick="openSlide('profile')" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 text-sm font-extrabold">Profile</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 Slides Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 pb-24">
+      <div id="searchBanner" class="hidden mb-3 p-3 rounded-xl panel-2 text-xs"></div>
+
+      <!-- Slide 1: About Us -->
+      <section id="slide-about" class="panel rounded-2xl p-5 anim-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold">1. About Us</h2>
+          <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Creator & Platform Guide</span>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4 items-start">
+          <div class="panel-2 rounded-2xl p-4 text-center">
+            <img id="aboutPhoto" src="https://placehold.co/320x320/0f172a/38bdf8?text=Ermias" onerror="this.src='https://placehold.co/320x320/0f172a/38bdf8?text=Creator'" alt="Developer photo" class="w-32 h-32 rounded-2xl object-cover mx-auto mb-3 border border-sky-400/40" />
+            <div class="font-extrabold">Ermias Tigistu</div>
+            <div class="text-xs muted">Founder & Builder • Developer Site</div>
+            <label class="mt-3 inline-block px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 text-xs font-bold cursor-pointer">
+              Upload Your Photo (Demo)
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+          </div>
+          <div class="md:col-span-2 space-y-3">
+            <p class="text-sm leading-relaxed">
+              <strong>Developer Site</strong> is built for Ethiopian creators who have talent and ideas even when funding or hardware is limited.
+            </p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="panel-2 rounded-xl p-3.5">
+                <div class="font-bold text-emerald-400 text-sm mb-1">For Developers</div>
+                <p class="text-xs muted">Publish AI-screened science & tech exhibitions, build an audience, and host paid mentorship sessions.</p>
+              </div>
+              <div class="panel-2 rounded-xl p-3.5">
+                <div class="font-bold text-sky-400 text-sm mb-1">For Non-Developers</div>
+                <p class="text-xs muted">Explore verified innovations, learn from mentors, and join live guidance sessions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 2: AI Exhibition -->
+      <section id="slide-exhibition" class="panel rounded-2xl p-5 anim-in hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold">2. AI Exhibition Gate</h2>
+          <span class="text-xs px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Pre-Screen + Human Review</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <input id="exTitle" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm" placeholder="Project Title (e.g. Solar Soil Monitor)" />
+            <textarea id="exPrompt" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm h-24" placeholder="Prompt you used with AI..."></textarea>
+            <textarea id="exDesc" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm h-24" placeholder="Problem, method, and expected impact..."></textarea>
+            <button onclick="runExhibitionAI()" class="px-4 py-2.5 rounded-xl font-extrabold bg-emerald-500 text-slate-950">Run AI Pre-Screen</button>
+          </div>
+          <div class="panel-2 rounded-xl p-4">
+            <div class="font-bold text-sm mb-2">Approved Showcase</div>
+            <div id="exList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: Mentorship & Live -->
+      <section id="slide-mentorship" class="panel rounded-2xl p-5 anim-in hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold">3. Mentorship & Live Room</h2>
+          <span class="text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Demo 90/10 Split</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <select id="mentorPick" onchange="updateSplit()" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm">
+              <option value="1500|Dawit Kebede">Dawit Kebede — 1,500 ETB</option>
+              <option value="1200|Selam Tesfaye">Selam Tesfaye — 1,200 ETB</option>
+            </select>
+            <select id="railPick" class="w-full px-3 py-2.5 rounded-xl panel-2 text-sm">
+              <option>Telebirr (Demo)</option>
+              <option>CBE Birr (Demo)</option>
+              <option>Chapa (Demo)</option>
+            </select>
+            <div class="panel-2 rounded-xl p-3 text-xs flex justify-between">
+              <span>Creator (90%): <strong id="netVal">1,350 ETB</strong></span>
+              <span>Platform (10%): <strong id="feeVal">150 ETB</strong></span>
+            </div>
+            <button onclick="bookMentorDemo()" class="w-full py-2.5 rounded-xl font-extrabold bg-emerald-500 text-slate-950">Confirm Demo Transaction</button>
+            <div id="bookingLog" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="panel-2 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm">Live Program Stage</span>
+                <span id="liveBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">OFFLINE</span>
+              </div>
+              <div id="liveStage" class="rounded-xl bg-slate-950 text-slate-200 p-4 text-xs min-h-[140px] flex items-center justify-center text-center">
+                Click "Start Live Program" to simulate a mentor Q&A session.
+              </div>
+            </div>
+            <div class="flex gap-2 mt-3">
+              <button onclick="toggleLive(true)" class="flex-1 py-2 rounded-xl font-bold bg-sky-500 text-slate-950 text-xs">Start Live Program</button>
+              <button onclick="toggleLive(false)" class="px-3 py-2 rounded-xl font-bold panel text-xs">End</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: Profile -->
+      <section id="slide-profile" class="panel rounded-2xl p-5 anim-in hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold">4. My Profile</h2>
+          <button onclick="logoutDemo()" class="px-3 py-1.5 rounded-xl panel-2 text-xs font-bold">Sign Out</button>
+        </div>
+        <div id="profileCard" class="panel-2 rounded-xl p-4 space-y-2 text-sm"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation matching sketch -->
+    <nav class="panel fixed bottom-0 inset-x-0 z-30 px-2 py-2">
+      <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5">
+        <button id="nav-about" onclick="openSlide('about')" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">About Us</button>
+        <button id="nav-exhibition" onclick="openSlide('exhibition')" class="py-2.5 rounded-xl text-xs font-bold panel-2">Exhibition</button>
+        <button id="nav-mentorship" onclick="openSlide('mentorship')" class="py-2.5 rounded-xl text-xs font-bold panel-2">Mentorship</button>
+        <button id="nav-profile" onclick="openSlide('profile')" class="py-2.5 rounded-xl text-xs font-bold panel-2">Profile</button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "devsite_proto_v1";
+    let authMode = "login";
+    let state = {
+      user: null,
+      exhibitions: [],
+      bookings: []
+    };
+
+    // Safely load persisted demo state
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") state = { ...state, ...saved };
+    } catch (e) {
+      console.warn("Storage read failed:", e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          user: state.user,
+          exhibitions: state.exhibitions,
+          bookings: state.bookings
+        }));
+      } catch (e) {
+        console.warn("Storage write failed:", e);
+      }
+    }
+
+    function esc(v) {
+      return String(v || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("signupNameWrap").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("modeLogin").className = mode === "login"
+        ? "py-2 rounded-xl text-sm font-bold bg-emerald-500 text-slate-950"
+        : "py-2 rounded-xl text-sm font-bold panel-2";
+      document.getElementById("modeSignup").className = mode === "signup"
+        ? "py-2 rounded-xl text-sm font-bold bg-emerald-500 text-slate-950"
+        : "py-2 rounded-xl text-sm font-bold panel-2";
+    }
+
+    function handleAuth() {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      const name = document.getElementById("authName").value.trim() || "Ermias Tigistu";
+      if (!email || !pass) {
+        document.getElementById("authMsg").textContent = "Please enter both email and password.";
+        return;
+      }
+      state.user = { name, email, provider: "Email/Password (Demo)" };
+      saveState();
+      enterApp();
+    }
+
+    function handleGoogleDemo() {
+      const email = document.getElementById("authEmail").value.trim() || "etigistu5@gmail.com";
+      state.user = { name: "Ermias Tigistu", email, provider: "Google Linked (Demo)" };
+      saveState();
+      enterApp();
+    }
+
+    function logoutDemo() {
+      state.user = null;
+      saveState();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authGate").classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      renderProfile();
+      renderExhibitions();
+      renderBookings();
+      updateSplit();
+      openSlide("about");
+    }
+
+    function openSlide(name) {
+      ["about", "exhibition", "mentorship", "profile"].forEach(s => {
+        document.getElementById("slide-" + s).classList.toggle("hidden", s !== name);
+        const btn = document.getElementById("nav-" + s);
+        btn.className = s === name
+          ? "py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950"
+          : "py-2.5 rounded-xl text-xs font-bold panel-2";
+      });
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function handlePhotoUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById("aboutPhoto").src = url;
+    }
+
+    function runExhibitionAI() {
+      const title = document.getElementById("exTitle").value.trim() || "Untitled Project";
+      const prompt = document.getElementById("exPrompt").value.trim();
+      const desc = document.getElementById("exDesc").value.trim();
+      const score = (prompt.length >= 12 ? 45 : 20) + (desc.length >= 20 ? 45 : 20) + 10;
+      state.exhibitions.unshift({
+        title,
+        score,
+        status: score >= 65 ? "AI Pre-Approved" : "Needs Detail",
+        owner: state.user?.name || "Creator"
+      });
+      saveState();
+      renderExhibitions();
+    }
+
+    function renderExhibitions() {
+      const el = document.getElementById("exList");
+      if (!state.exhibitions.length) {
+        el.innerHTML = `<div class="muted">No submissions yet. Run AI Pre-Screen to preview.</div>`;
+        return;
+      }
+      el.innerHTML = state.exhibitions.map(x => `
+        <div class="panel rounded-xl p-3">
+          <div class="font-bold text-emerald-400">${esc(x.status)} • ${x.score}/100</div>
+          <div class="font-semibold">${esc(x.title)}</div>
+          <div class="muted">by ${esc(x.owner)}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateSplit() {
+      const amt = Number(document.getElementById("mentorPick").value.split("|")[0]);
+      document.getElementById("netVal").textContent = Math.round(amt * 0.9).toLocaleString() + " ETB";
+      document.getElementById("feeVal").textContent = Math.round(amt * 0.1).toLocaleString() + " ETB";
+    }
+
+    function bookMentorDemo() {
+      const [amtStr, mentor] = document.getElementById("mentorPick").value.split("|");
+      const amt = Number(amtStr);
+      const rail = document.getElementById("railPick").value;
+      state.bookings.unshift({
+        mentor,
+        rail,
+        amt,
+        net: Math.round(amt * 0.9),
+        ref: "DEMO-" + Math.floor(1000 + Math.random() * 9000)
+      });
+      saveState();
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const el = document.getElementById("bookingLog");
+      if (!state.bookings.length) {
+        el.innerHTML = `<div class="muted">No demo transactions yet.</div>`;
+        return;
+      }
+      el.innerHTML = state.bookings.map(b => `
+        <div class="panel rounded-xl p-2.5">
+          <strong>${esc(b.mentor)}</strong> (${esc(b.rail)}) — ${b.amt} ETB • Net ${b.net} ETB • <span class="muted">${esc(b.ref)}</span>
+        </div>
+      `).join("");
+    }
+
+    function toggleLive(active) {
+      const badge = document.getElementById("liveBadge");
+      const stage = document.getElementById("liveStage");
+      if (active) {
+        badge.textContent = "LIVE";
+        badge.className = "text-xs px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold";
+        stage.innerHTML = `<div><div class="text-emerald-400 font-bold mb-1">Mentor Live Q&A Active</div><div>Simulated stream ready for Ethiopian creators & learners.</div></div>`;
+      } else {
+        badge.textContent = "OFFLINE";
+        badge.className = "text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-200";
+        stage.textContent = "Live session ended.";
+      }
+    }
+
+    function renderProfile() {
+      const u = state.user || { name: "Guest", email: "—", provider: "Demo" };
+      document.getElementById("profileCard").innerHTML = `
+        <div><strong>Name:</strong> ${esc(u.name)}</div>
+        <div><strong>Email:</strong> ${esc(u.email)}</div>
+        <div><strong>Auth Mode:</strong> ${esc(u.provider)}</div>
+        <div class="text-xs muted pt-2">Note: Real Google OAuth, persistent database, and live video require backend services.</div>
+      `;
+    }
+
+    function applySearch() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const banner = document.getElementById("searchBanner");
+      if (!q) { banner.classList.add("hidden"); return; }
+      banner.classList.remove("hidden");
+      banner.textContent = `Filtering view for "${q}" — switch slides below to inspect matching items.`;
+    }
+
+    if (state.user) enterApp();
+  </script>
+</body>
+</html>
+```
